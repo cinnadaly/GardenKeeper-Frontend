@@ -1,0 +1,123 @@
+:root{
+--sage: #7d9c80;
+--sage-dark: #6a8a6d;
+--cream: #f3f1e8;
+--ink: #4a4a44;
+--ink-light: #7a7a72;
+--dot: #7fae82;
+}
+body{
+background: #ffffff;
+color: var(--ink);
+font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}
+.navbar-gk{
+background: var(--sage);
+padding: 0.9rem 1.75rem;
+}
+.brand-mark{
+width: 34px; height: 34px;
+border-radius: 6px;
+background: rgba(255,255,255,0.18);
+display:flex; align-items:center; justify-content:center;
+color:#fff; font-weight:700; font-size:0.95rem;
+letter-spacing:0.5px;
+}
+.brand-name{
+color:#fff; font-size:1.4rem; font-weight:500; letter-spacing:0.3px;
+}
+h1.page-title{
+font-weight: 400;
+color: #55554d;
+text-align:center;
+margin: 2rem 0 2.25rem 0;
+}
+.chart-card{
+background: var(--cream);
+border-radius: 18px;
+padding: 1.75rem 1.75rem 1.25rem 1.75rem;
+}
+.chart-card h2{
+text-align:center;
+font-weight:400;
+font-size:1.55rem;
+color: #55554d;
+margin-bottom: 1rem;
+}
+.status-card{
+border-radius: 12px;
+overflow: hidden;
+box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+.status-header{
+background: var(--sage);
+color:#fff;
+padding: 0.65rem 1.1rem;
+display:flex; align-items:center; justify-content:space-between;
+font-size:1.05rem;
+}
+.status-header .close-x{
+cursor:pointer;
+opacity:0.9;
+}
+.status-body{
+background:#fff;
+padding: 1rem 1.1rem 1.25rem 1.1rem;
+}
+.status-item{
+display:flex; align-items:center; gap:0.6rem;
+padding: 0.5rem 0;
+font-size:0.98rem;
+color:#3c3c37;
+}
+.status-dot{
+width:10px; height:10px; border-radius:50%;
+background: var(--dot);
+flex:0 0 auto;
+}
+.status-dot.off{ background:#c7695f; }
+.metric-card{
+border: 1px solid #e5e3d9;
+border-radius: 14px;
+padding: 1rem 1.25rem;
+text-align:center;
+height:100%;
+}
+.metric-card .label{
+color:#77776d; font-size:0.95rem; margin-bottom:0.4rem;
+}
+.metric-card .value{
+font-size:2.1rem; font-weight:600; color:#3c3c37;
+}
+.links-col a{
+color:#5c8a60;
+text-decoration:none;
+font-size:0.95rem;
+display:block;
+margin-bottom:0.5rem;
+}
+.links-col a:hover{ text-decoration:underline; }
+.edit-toggle-btn{
+background: var(--sage);
+border:none;
+color:#fff;
+}
+.edit-toggle-btn:hover{
+background: var(--sage-dark);
+color:#fff;
+}
+.edit-panel{
+background:#fff;
+border: 1px solid #e5e3d9;
+border-radius: 12px;
+padding: 1rem;
+margin-top: 1rem;
+}
+.edit-panel table input{
+text-align:center;
+}
+.edit-panel th{
+font-size:0.85rem;
+color:#77776d;
+font-weight:600;
+}

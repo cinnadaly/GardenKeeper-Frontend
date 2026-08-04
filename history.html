@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GardenKeeper · System History</title>
+<link rel="stylesheet" href="./history.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+
+</head>
+<body>
+
+<nav class="navbar-gk d-flex align-items-center gap-2">
+    <a href="./index.html" class="d-flex">
+        <div class="brand-mark">GK</div>
+        <span class="brand-name ms-3">GardenKeeper</span>
+    </a>
+</nav>
+
+<div class="container-fluid px-4 px-md-5">
+
+  <h1 class="page-title">Historial del Sistema</h1>
+
+  <div class="live-indicator">
+    <span class="live-dot"></span> Actualizando en tiempo real
+  </div>
+
+  <div class="history-card">
+    <div class="table-responsive">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Hora</th>
+            <th>Humedad del Suelo</th>
+            <th>Temperatura</th>
+            <th>Tiempo de Riego</th>
+            <th>Sistema</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <!-- Las filas se generan dinámicamente -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row mb-5">
+    <div class="col-12 col-md-3 offset-md-9 links-col">
+      <a href="./index.html">Return to dashboard</a>
+      <a href="./overview.html">Go to overview</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ---- Datos iniciales del historial ----
+  let history = [
+    { time: 'N/A',     moisture: 'N/A', temp: 'N/A',  wateredFor: 'N/A',  system: 'OFF' },
+    { time: '06:00 am', moisture: '55%', temp: '22 C', wateredFor: '0 min', system: 'ON'  },
+    { time: '07:00 am', moisture: '30%', temp: '25 C', wateredFor: '3 min', system: 'ON'  },
+  ];
+
+  const historyBody = document.getElementById('historyBody');
+
+  function renderHistory(highlightLast){
+    historyBody.innerHTML = '';
+    history.forEach((row, i) => {
+      const tr = document.createElement('tr');
+      if (highlightLast && i === history.length - 1) {
+        tr.classList.add('row-new');
+      }
+      tr.innerHTML = `
+        <td>${row.time}</td>
+        <td>${row.moisture}</td>
+        <td>${row.temp}</td>
+        <td>${row.wateredFor}</td>
+        <td>${row.system}</td>
+      `;
+      historyBody.appendChild(tr);
+    });
+  }
+
+  renderHistory(false);
+
+  // ---- Función para agregar un nuevo registro ----
+  // Llama a esta función cada vez que llegue una lectura nueva
+  // (por ejemplo, desde MQTT/websocket conectado al ESP32).
+  function addHistoryEntry(entry){
+    history.push(entry);
+    renderHistory(true);
+  }
+
+  // Ejemplo de simulación de datos en vivo llegando cada 8 segundos.
+  // Elimina o reemplaza este bloque cuando conectes datos reales.
+  function simulateLiveData(){
+    const now = new Date();
+    const time = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute:'2-digit', hour12: true });
+    const moisture = Math.floor(30 + Math.random() * 30) + '%';
+    const temp = Math.floor(20 + Math.random() * 10) + ' C';
+    const wateredFor = Math.floor(Math.random() * 5) + ' min';
+    const system = Math.random() > 0.2 ? 'ON' : 'OFF';
+
+    addHistoryEntry({ time, moisture, temp, wateredFor, system });
+  }
+
+  setInterval(simulateLiveData, 8000);
+</script>
+
+</body>
+</html>
