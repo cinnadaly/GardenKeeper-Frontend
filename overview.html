@@ -1,128 +1,131 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GardenKeeper · System Overview</title>
-<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="./overview.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GardenKeeper · System Overview</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="./overview.css">
 
 </head>
+
 <body>
 
-<nav class="navbar-gk d-flex align-items-center gap-2">
+  <nav class="navbar-gk d-flex align-items-center gap-2">
     <a href="./index.html" class="d-flex">
-        <div class="brand-mark">GK</div>
-        <span class="brand-name ms-3">GardenKeeper</span>
+      <div class="brand-mark">GK</div>
+      <span class="brand-name ms-3">GardenKeeper</span>
     </a>
-</nav>
+  </nav>
 
-<div class="container-fluid px-4 px-md-5">
+  <div class="container-fluid px-4 px-md-5">
 
-  <h1 class="page-title">Resumen del Sistema</h1>
+    <h1 class="page-title">Resumen del Sistema</h1>
 
-  <div class="overview-card">
+    <div class="overview-card">
 
-    <!-- Run time -->
-    <div class="overview-row">
-      <div class="overview-icon">
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="4" y1="16" x2="16" y2="16"/>
-          <line x1="4" y1="22" x2="13" y2="22"/>
-          <line x1="4" y1="28" x2="10" y2="28"/>
-          <circle cx="30" cy="24" r="13"/>
-          <line x1="30" y1="16" x2="30" y2="24"/>
-          <line x1="30" y1="24" x2="36" y2="27"/>
-        </svg>
-      </div>
-      <div class="overview-label">Tiempo de riego</div>
-      <div class="overview-value" id="runTime">05:00 minutos</div>
-    </div>
-
-    <!-- Started -->
-    <div class="overview-row">
-      <div class="overview-icon">
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="24" cy="19" r="14"/>
-          <line x1="24" y1="10" x2="24" y2="19"/>
-          <line x1="24" y1="19" x2="30" y2="22"/>
-          <line x1="10" y1="38" x2="38" y2="38"/>
-          <polyline points="33,34 38,38 33,42"/>
-        </svg>
-      </div>
-      <div class="overview-label">Inició</div>
-      <div class="overview-value" id="startedAt">Hoy a las 06:36 pm</div>
-    </div>
-
-    <!-- Ends -->
-    <div class="overview-row">
-      <div class="overview-icon">
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="24" cy="19" r="14"/>
-          <line x1="24" y1="10" x2="24" y2="19"/>
-          <line x1="24" y1="19" x2="30" y2="22"/>
-          <line x1="10" y1="38" x2="38" y2="38"/>
-          <line x1="38" y1="33" x2="38" y2="43"/>
-        </svg>
-      </div>
-      <div class="overview-label">Termina</div>
-      <div class="overview-value" id="endsAt">Hoy a las 06:41 pm</div>
-    </div>
-
-    <!-- Water deposit -->
-    <div class="overview-row">
-      <div class="overview-icon">
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="6" y1="18" x2="22" y2="18"/>
-          <line x1="6" y1="24" x2="22" y2="24"/>
-          <line x1="6" y1="18" x2="6" y2="24"/>
-          <path d="M22 12 h10 a4 4 0 0 1 4 4 v2"/>
-          <line x1="34" y1="10" x2="34" y2="14"/>
-          <path d="M30 24 v6 a4 4 0 0 0 4 4 h0 a4 4 0 0 0 4 -4 v-6 z"/>
-          <circle cx="34" cy="40" r="2.4" fill="currentColor" stroke="none"/>
-        </svg>
-      </div>
-      <div class="overview-label">Depósito de agua</div>
-      <div class="overview-value" id="waterDeposit">Lleno</div>
-    </div>
-
-    <!-- Temperature -->
-    <div class="overview-row">
-      <div class="overview-icon">
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="24" cy="24" r="16"/>
-          <path d="M24 12 v14 a4 4 0 1 0 4 0 v-1"/>
-          <line x1="20" y1="17" x2="24" y2="17"/>
-          <line x1="20" y1="21" x2="24" y2="21"/>
-        </svg>
-      </div>
-      <div class="overview-label">Temperatura</div>
-      <div class="overview-value" id="temperature">26 °C</div>
-    </div>
-
-    <!-- Soil moisture -->
-    <div class="overview-row">
-      <div class="overview-icon">
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20 10 c-3 4 -3 7 0 10 c3 -3 3 -6 0 -10 z" fill="currentColor" stroke="none"/>
-          <rect x="6" y="26" width="36" height="6"/>
-          <rect x="6" y="34" width="36" height="6" fill="currentColor" stroke="none"/>
-        </svg>
-      </div>
-      <div class="overview-label">Humedad del suelo</div>
-      <div class="overview-value" id="soilMoisture">41%</div>
-    </div>
-
-    <div class="row mb-5">
-        <div class="col-12 col-md-3 offset-md-9 links-col">
-        <a href="./index.html">Return to dashboard</a>
-        <a href="./history.html">Go to history</a>
+      <div class="overview-row">
+        <div class="overview-icon">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round">
+            <line x1="4" y1="16" x2="16" y2="16" />
+            <line x1="4" y1="22" x2="13" y2="22" />
+            <line x1="4" y1="28" x2="10" y2="28" />
+            <circle cx="30" cy="24" r="13" />
+            <line x1="30" y1="16" x2="30" y2="24" />
+            <line x1="30" y1="24" x2="36" y2="27" />
+          </svg>
         </div>
+        <div class="overview-label">Tiempo de riego</div>
+        <div class="overview-value" id="runTime">05:00 minutos</div>
+      </div>
+
+      <div class="overview-row">
+        <div class="overview-icon">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round">
+            <circle cx="24" cy="19" r="14" />
+            <line x1="24" y1="10" x2="24" y2="19" />
+            <line x1="24" y1="19" x2="30" y2="22" />
+            <line x1="10" y1="38" x2="38" y2="38" />
+            <polyline points="33,34 38,38 33,42" />
+          </svg>
+        </div>
+        <div class="overview-label">Inició</div>
+        <div class="overview-value" id="startedAt">Hoy a las 06:36 pm</div>
+      </div>
+
+      <div class="overview-row">
+        <div class="overview-icon">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round">
+            <circle cx="24" cy="19" r="14" />
+            <line x1="24" y1="10" x2="24" y2="19" />
+            <line x1="24" y1="19" x2="30" y2="22" />
+            <line x1="10" y1="38" x2="38" y2="38" />
+            <line x1="38" y1="33" x2="38" y2="43" />
+          </svg>
+        </div>
+        <div class="overview-label">Termina</div>
+        <div class="overview-value" id="endsAt">Hoy a las 06:41 pm</div>
+      </div>
+
+      <div class="overview-row">
+        <div class="overview-icon">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round">
+            <line x1="6" y1="18" x2="22" y2="18" />
+            <line x1="6" y1="24" x2="22" y2="24" />
+            <line x1="6" y1="18" x2="6" y2="24" />
+            <path d="M22 12 h10 a4 4 0 0 1 4 4 v2" />
+            <line x1="34" y1="10" x2="34" y2="14" />
+            <path d="M30 24 v6 a4 4 0 0 0 4 4 h0 a4 4 0 0 0 4 -4 v-6 z" />
+            <circle cx="34" cy="40" r="2.4" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div class="overview-label">Depósito de agua</div>
+        <div class="overview-value" id="waterDeposit">Lleno</div>
+      </div>
+
+      <div class="overview-row">
+        <div class="overview-icon">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round">
+            <circle cx="24" cy="24" r="16" />
+            <path d="M24 12 v14 a4 4 0 1 0 4 0 v-1" />
+            <line x1="20" y1="17" x2="24" y2="17" />
+            <line x1="20" y1="21" x2="24" y2="21" />
+          </svg>
+        </div>
+        <div class="overview-label">Temperatura</div>
+        <div class="overview-value" id="temperature">26 °C</div>
+      </div>
+
+      <div class="overview-row">
+        <div class="overview-icon">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M20 10 c-3 4 -3 7 0 10 c3 -3 3 -6 0 -10 z" fill="currentColor" stroke="none" />
+            <rect x="6" y="26" width="36" height="6" />
+            <rect x="6" y="34" width="36" height="6" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div class="overview-label">Humedad del suelo</div>
+        <div class="overview-value" id="soilMoisture">41%</div>
+      </div>
+
+      <div class="row mb-5">
+        <div class="col-12 col-md-3 offset-md-9 links-col">
+          <a href="./index.html">Return to dashboard</a>
+          <a href="./history.html">Go to history</a>
+        </div>
+      </div>
+
     </div>
 
   </div>
 
-</div>
-
 </body>
+
 </html>

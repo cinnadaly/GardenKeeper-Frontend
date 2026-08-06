@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,145 +9,143 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="./index.css">
 </head>
+
 <body>
 
-<nav class="navbar-gk d-flex align-items-center gap-2">
-  <a href="./index.html" class="d-flex">
-    <div class="brand-mark">GK</div>
-    <span class="brand-name ms-3">GardenKeeper</span>
-  </a>
-</nav>
+  <nav class="navbar-gk d-flex align-items-center gap-2">
+    <a href="./index.html" class="d-flex">
+      <div class="brand-mark">GK</div>
+      <span class="brand-name ms-3">GardenKeeper</span>
+    </a>
+  </nav>
 
-<div class="container-fluid px-4 px-md-5">
+  <div class="container-fluid px-4 px-md-5">
 
-  <h1 class="page-title">Dashboard</h1>
+    <h1 class="page-title">Dashboard</h1>
 
-  <div class="row g-4">
-    <!-- Chart column -->
-    <div class="col-lg-8">
-      <div class="chart-card">
-        <h2>Humedad del Suelo por Hora (%)</h2>
-        <canvas id="moistureChart" height="230"></canvas>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="chart-card">
+          <h2>Humedad del Suelo por Hora (%)</h2>
+          <canvas id="moistureChart" height="230"></canvas>
 
 
-        <div class="edit-panel d-none" id="editPanel">
-          <div class="table-responsive">
-            <table class="table table-sm align-middle mb-2">
-              <thead>
-                <tr>
-                  <th>Hora</th>
-                  <th>Humedad (%)</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody id="dataRows"></tbody>
-            </table>
+          <div class="edit-panel d-none" id="editPanel">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-2">
+                <thead>
+                  <tr>
+                    <th>Hora</th>
+                    <th>Humedad (%)</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="dataRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="status-card">
+          <div class="status-header">
+            <span>Estado del Sistema</span>
+            <span class="close-x">✕</span>
+          </div>
+          <div class="status-body">
+            <div class="status-item"><span class="status-dot"></span> ESP32 En línea</div>
+            <div class="status-item"><span class="status-dot"></span> MQTT Conectado</div>
+            <div class="status-item"><span class="status-dot"></span> Bomba Disponible</div>
+            <div class="status-item"><span class="status-dot"></span> Sensores Funcionando</div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Status column -->
-    <div class="col-lg-4">
-      <div class="status-card">
-        <div class="status-header">
-          <span>Estado del Sistema</span>
-          <span class="close-x">✕</span>
-        </div>
-        <div class="status-body">
-          <div class="status-item"><span class="status-dot"></span> ESP32 En línea</div>
-          <div class="status-item"><span class="status-dot"></span> MQTT Conectado</div>
-          <div class="status-item"><span class="status-dot"></span> Bomba Disponible</div>
-          <div class="status-item"><span class="status-dot"></span> Sensores Funcionando</div>
+    <div class="row g-3 mt-1 mb-4 align-items-stretch">
+      <div class="col-6 col-md-3">
+        <div class="metric-card">
+          <div class="label">Humedad del Suelo</div>
+          <div class="value" id="metricMoisture">41%</div>
         </div>
       </div>
+      <div class="col-6 col-md-3">
+        <div class="metric-card">
+          <div class="label">Temperatura</div>
+          <div class="value">26 °C</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="metric-card">
+          <div class="label">Estado de la Bomba</div>
+          <div class="value">OFF</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="metric-card">
+          <div class="label">Depósito de Agua</div>
+          <div class="value">Vacío</div>
+        </div>
+      </div>
     </div>
+
+    <div class="row mb-5">
+      <div class="col-12 col-md-3 offset-md-9 links-col">
+        <a href="./overview.html">Ver Resumen del Sistema</a>
+        <a href="./history.html">Ver Historial del Sistema</a>
+      </div>
+    </div>
+
   </div>
 
-  <!-- Metrics row -->
-  <div class="row g-3 mt-1 mb-4 align-items-stretch">
-    <div class="col-6 col-md-3">
-      <div class="metric-card">
-        <div class="label">Humedad del Suelo</div>
-        <div class="value" id="metricMoisture">41%</div>
-      </div>
-    </div>
-    <div class="col-6 col-md-3">
-      <div class="metric-card">
-        <div class="label">Temperatura</div>
-        <div class="value">26 °C</div>
-      </div>
-    </div>
-    <div class="col-6 col-md-3">
-      <div class="metric-card">
-        <div class="label">Estado de la Bomba</div>
-        <div class="value">OFF</div>
-      </div>
-    </div>
-    <div class="col-6 col-md-3">
-      <div class="metric-card">
-        <div class="label">Depósito de Agua</div>
-        <div class="value">Vacío</div>
-      </div>
-    </div>
-  </div>
+  <script>
+    let chartData = [
+      { hour: 8, moisture: 35 },
+      { hour: 10, moisture: 40 },
+      { hour: 12, moisture: 45 },
+      { hour: 14, moisture: 50 },
+      { hour: 16, moisture: 55 },
+    ];
 
-  <div class="row mb-5">
-    <div class="col-12 col-md-3 offset-md-9 links-col">
-      <a href="./overview.html">Ver Resumen del Sistema</a>
-      <a href="./history.html">Ver Historial del Sistema</a>
-    </div>
-  </div>
-
-</div>
-
-<script>
-// ---- Datos iniciales de la gráfica (editables) ----
-let chartData = [
-  { hour: 8,  moisture: 35 },
-  { hour: 10, moisture: 40 },
-  { hour: 12, moisture: 45 },
-  { hour: 14, moisture: 50 },
-  { hour: 16, moisture: 55 },
-];
-
-const ctx = document.getElementById('moistureChart').getContext('2d');
-let moistureChart = new Chart(ctx, {
-  type: 'line',
-  data: {
-    labels: chartData.map(d => d.hour + ':00'),
-    datasets: [{
-      label: 'Humedad del suelo (%)',
-      data: chartData.map(d => d.moisture),
-      borderColor: '#4a4a44',
-      backgroundColor: 'rgba(125,156,128,0.15)',
-      borderWidth: 2,
-      tension: 0.35,
-      pointRadius: 4,
-      pointBackgroundColor: '#7d9c80',
-      fill: true,
-    }]
-  },
-  options: {
-    responsive: true,
-    plugins: { legend: { display: false } },
-    scales: {
-      y: {
-        min: 30,
-        max: 60,
-        ticks: { stepSize: 5 },
-        title: { display: true, text: 'Porcentaje de Humedad' },
-        grid: { color: '#e2e0d4' }
+    const ctx = document.getElementById('moistureChart').getContext('2d');
+    let moistureChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: chartData.map(d => d.hour + ':00'),
+        datasets: [{
+          label: 'Humedad del suelo (%)',
+          data: chartData.map(d => d.moisture),
+          borderColor: '#4a4a44',
+          backgroundColor: 'rgba(125,156,128,0.15)',
+          borderWidth: 2,
+          tension: 0.35,
+          pointRadius: 4,
+          pointBackgroundColor: '#7d9c80',
+          fill: true,
+        }]
       },
-      x: {
-        title: { display: true, text: 'Hora del día' },
-        grid: { display: false }
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: {
+            min: 30,
+            max: 60,
+            ticks: { stepSize: 5 },
+            title: { display: true, text: 'Porcentaje de Humedad' },
+            grid: { color: '#e2e0d4' }
+          },
+          x: {
+            title: { display: true, text: 'Hora del día' },
+            grid: { display: false }
+          }
+        }
       }
-    }
-  }
-});
+    });
 
-</script>
+  </script>
 
 </body>
+
 </html>
