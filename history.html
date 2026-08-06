@@ -5,26 +5,31 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GardenKeeper · System History</title>
+  <link rel="icon" type="image/png" href="./resources/can.png">
   <link rel="stylesheet" href="./history.css">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
-
+  <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"
+    integrity="sha384-kzavj5fiMwLKzzD1f8S7TeoVIEi7uKHvbTA3ueZkrzYq75pNQUiUi6Dy98Q3fxb0"
+    crossorigin="anonymous"></script>
 </head>
 
 <body>
 
   <nav class="navbar-gk d-flex align-items-center gap-2">
     <a href="./index.html" class="d-flex">
-      <div class="brand-mark">GK</div>
+      <div class="brand-mark">
+        <img src="./resources/can.png" alt="GardenKeeper" style="width: 100%; height: 100%; object-fit: contain;">
+      </div>
       <span class="brand-name ms-3">GardenKeeper</span>
     </a>
   </nav>
 
   <div class="container-fluid px-4 px-md-5">
 
-    <h1 class="page-title">Historial del Sistema</h1>
+    <h1 class="page-title">System History</h1>
 
     <div class="live-indicator">
-      <span class="live-dot"></span> Actualizando en tiempo real
+      <span class="live-dot" id="liveDot"></span> <span id="liveText">Updated in real time</span>
     </div>
 
     <div class="history-card">
@@ -32,11 +37,11 @@
         <table class="history-table">
           <thead>
             <tr>
-              <th>Hora</th>
-              <th>Humedad del Suelo</th>
-              <th>Temperatura</th>
-              <th>Tiempo de Riego</th>
-              <th>Sistema</th>
+              <th>Hour</th>
+              <th>Soil Moisture</th>
+              <th>Temperature</th>
+              <th>Watered for</th>
+              <th>System</th>
             </tr>
           </thead>
           <tbody id="historyBody">
@@ -55,23 +60,26 @@
   </div>
 
   <script>
-    let history = [
-      { time: 'N/A', moisture: 'N/A', temp: 'N/A', wateredFor: 'N/A', system: 'OFF' },
-      { time: '06:00 am', moisture: '55%', temp: '22 C', wateredFor: '0 min', system: 'ON' },
-      { time: '07:00 am', moisture: '30%', temp: '25 C', wateredFor: '3 min', system: 'ON' },
-    ];
+    let history = [];
 
     const historyBody = document.getElementById('historyBody');
 
-    function renderHistory(highlightLast) {
+    function renderHistory() {
       historyBody.innerHTML = '';
       history.forEach((row, i) => {
+        const isCurrent = i === 0;
+
         const tr = document.createElement('tr');
-        if (highlightLast && i === history.length - 1) {
-          tr.classList.add('row-new');
+        if (isCurrent) {
+          tr.classList.add('row-current');
         }
+
+        const hourCell = isCurrent
+          ? `<span class="now-dot"></span>Now (${row.time})`
+          : row.time;
+
         tr.innerHTML = `
-        <td>${row.time}</td>
+        <td>${hourCell}</td>
         <td>${row.moisture}</td>
         <td>${row.temp}</td>
         <td>${row.wateredFor}</td>
@@ -81,24 +89,61 @@
       });
     }
 
-    renderHistory(false);
+    function normalizeHistoryRow(item) {
+      const moisture = item.soil_moisture;
+      const temperature = item.temperature;
+      const wateredFor = item.watered_for_min;
 
-    function addHistoryEntry(entry) {
-      history.push(entry);
-      renderHistory(true);
-    }
-    function simulateLiveData() {
-      const now = new Date();
-      const time = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: true });
-      const moisture = Math.floor(30 + Math.random() * 30) + '%';
-      const temp = Math.floor(20 + Math.random() * 10) + ' C';
-      const wateredFor = Math.floor(Math.random() * 5) + ' min';
-      const system = Math.random() > 0.2 ? 'ON' : 'OFF';
-
-      addHistoryEntry({ time, moisture, temp, wateredFor, system });
+      return {
+        time: item.time ?? 'N/A',
+        moisture: (moisture === null || moisture === undefined) ? 'N/A' : moisture + '%',
+        temp: (temperature === null || temperature === undefined) ? 'N/A' : temperature + ' C',
+        wateredFor: (wateredFor === null || wateredFor === undefined) ? 'N/A' : wateredFor + ' min',
+        system: item.system ?? 'OFF',
+      };
     }
 
-    setInterval(simulateLiveData, 8000);
+    async function loadHistory() {
+      try {
+        const res = await fetch('http://localhost:5000/api/history');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        if (!Array.isArray(data)) return;
+
+        history = data.map(normalizeHistoryRow);
+        renderHistory();
+      } catch (err) {
+        console.error('Failed to load system history:', err);
+      }
+    }
+
+    loadHistory();
+
+    const liveDot = document.getElementById('liveDot');
+    const liveText = document.getElementById('liveText');
+
+    function setLiveState(online) {
+      liveDot.classList.toggle('online', online);
+      liveText.textContent = online ? 'Actualizando en tiempo real' : 'Reconectando…';
+    }
+
+    const socket = io('http://localhost:5000');
+
+    socket.on('connect', () => {
+      setLiveState(true);
+      loadHistory();
+    });
+
+    socket.on('disconnect', () => {
+      setLiveState(false);
+    });
+
+    socket.on('dashboard_update', () => {
+      loadHistory();
+    });
+
+    setInterval(loadHistory, 10000);
   </script>
 
 </body>

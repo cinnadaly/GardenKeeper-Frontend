@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GardenKeeper · Dashboard</title>
+  <link rel="icon" type="image/png" href="./resources/can.png">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"
@@ -18,14 +19,22 @@
 
   <nav class="navbar-gk d-flex align-items-center gap-2">
     <a href="./index.html" class="d-flex">
-      <div class="brand-mark">GK</div>
+      <div class="brand-mark">
+        <img src="./resources/can.png" alt="GardenKeeper" style="width: 100%; height: 100%; object-fit: contain;">
+      </div>
       <span class="brand-name ms-3">GardenKeeper</span>
     </a>
   </nav>
 
   <div class="container-fluid px-4 px-md-5">
 
-    <h1 class="page-title">Dashboard</h1>
+    <h1 class="page-title">
+      Dashboard
+      <span class="connection-pill">
+        <span class="connection-dot" id="connectionDot"></span>
+        <span id="connectionText">Connecting…</span>
+      </span>
+    </h1>
 
     <div class="row g-4">
       <div class="col-lg-8">
@@ -52,10 +61,10 @@
       </div>
 
       <div class="col-lg-4">
-        <div class="status-card">
+        <div class="status-card" id="statusCard">
           <div class="status-header">
             <span>System Status</span>
-            <span class="close-x">✕</span>
+            <span class="close-x" id="statusToggle">✕</span>
           </div>
           <div class="status-body">
             <div class="status-item"><span class="status-dot" id="dotEsp32"></span> <span id="textEsp32">ESP32
@@ -218,12 +227,30 @@
 
     const socket = io('http://localhost:5000'); // point at the Flask-SocketIO server
 
+    const connectionDot = document.getElementById('connectionDot');
+    const connectionText = document.getElementById('connectionText');
+
+    function setConnectionState(online) {
+      connectionDot.classList.toggle('online', online);
+      connectionText.textContent = online ? 'Live' : 'Reconnecting…';
+    }
+
     socket.on('connect', () => {
       console.log('Socket.IO connected:', socket.id);
+      setConnectionState(true);
+      // Al conectar (o reconectar) volvemos a pedir el estado actual,
+      // así no dependemos de haber "atrapado" el próximo evento a tiempo.
+      loadInitialDashboard();
     });
 
     socket.on('disconnect', () => {
       console.log('Socket.IO disconnected');
+      setConnectionState(false);
+    });
+
+    socket.on('connect_error', (err) => {
+      console.warn('Socket.IO connect_error:', err.message);
+      setConnectionState(false);
     });
 
     socket.on('dashboard_update', (data) => {
@@ -232,6 +259,22 @@
 
     //kick things off
     loadInitialDashboard();
+
+    // --- Fallback de seguridad ---
+    // Si por lo que sea el socket no entrega un evento (se perdió el mensaje,
+    // el server no emitió, hubo un reconnect silencioso, etc.), esto
+    // refresca los datos igual cada 10s sin que el usuario tenga que
+    // recargar la página manualmente. Ajusta el intervalo a tu gusto.
+    setInterval(loadInitialDashboard, 10000);
+
+    // --- Toggle de System Status ---
+    const statusCard = document.getElementById('statusCard');
+    const statusToggle = document.getElementById('statusToggle');
+
+    statusToggle.addEventListener('click', () => {
+      const collapsed = statusCard.classList.toggle('collapsed');
+      statusToggle.textContent = collapsed ? '+' : '✕';
+    });
   </script>
 
 </body>

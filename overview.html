@@ -5,7 +5,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GardenKeeper · System Overview</title>
+  <link rel="icon" type="image/png" href="./resources/can.png">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"
+    integrity="sha384-kzavj5fiMwLKzzD1f8S7TeoVIEi7uKHvbTA3ueZkrzYq75pNQUiUi6Dy98Q3fxb0"
+    crossorigin="anonymous"></script>
   <link rel="stylesheet" href="./overview.css">
 
 </head>
@@ -14,14 +18,16 @@
 
   <nav class="navbar-gk d-flex align-items-center gap-2">
     <a href="./index.html" class="d-flex">
-      <div class="brand-mark">GK</div>
+      <div class="brand-mark">
+        <img src="./resources/can.png" alt="GardenKeeper" style="width: 100%; height: 100%; object-fit: contain;">
+      </div>
       <span class="brand-name ms-3">GardenKeeper</span>
     </a>
   </nav>
 
   <div class="container-fluid px-4 px-md-5">
 
-    <h1 class="page-title">Resumen del Sistema</h1>
+    <h1 class="page-title">System Overview</h1>
 
     <div class="overview-card">
 
@@ -37,8 +43,8 @@
             <line x1="30" y1="24" x2="36" y2="27" />
           </svg>
         </div>
-        <div class="overview-label">Tiempo de riego</div>
-        <div class="overview-value" id="runTime">05:00 minutos</div>
+        <div class="overview-label">Run time</div>
+        <div class="overview-value" id="runTime">N/A</div>
       </div>
 
       <div class="overview-row">
@@ -52,8 +58,8 @@
             <polyline points="33,34 38,38 33,42" />
           </svg>
         </div>
-        <div class="overview-label">Inició</div>
-        <div class="overview-value" id="startedAt">Hoy a las 06:36 pm</div>
+        <div class="overview-label">Started</div>
+        <div class="overview-value" id="startedAt">N/A</div>
       </div>
 
       <div class="overview-row">
@@ -67,8 +73,8 @@
             <line x1="38" y1="33" x2="38" y2="43" />
           </svg>
         </div>
-        <div class="overview-label">Termina</div>
-        <div class="overview-value" id="endsAt">Hoy a las 06:41 pm</div>
+        <div class="overview-label">Ends</div>
+        <div class="overview-value" id="endsAt">N/A</div>
       </div>
 
       <div class="overview-row">
@@ -85,7 +91,7 @@
           </svg>
         </div>
         <div class="overview-label">Depósito de agua</div>
-        <div class="overview-value" id="waterDeposit">Lleno</div>
+        <div class="overview-value" id="waterDeposit">--</div>
       </div>
 
       <div class="overview-row">
@@ -98,8 +104,8 @@
             <line x1="20" y1="21" x2="24" y2="21" />
           </svg>
         </div>
-        <div class="overview-label">Temperatura</div>
-        <div class="overview-value" id="temperature">26 °C</div>
+        <div class="overview-label">Temperature</div>
+        <div class="overview-value" id="temperature">-- °C</div>
       </div>
 
       <div class="overview-row">
@@ -111,8 +117,8 @@
             <rect x="6" y="34" width="36" height="6" fill="currentColor" stroke="none" />
           </svg>
         </div>
-        <div class="overview-label">Humedad del suelo</div>
-        <div class="overview-value" id="soilMoisture">41%</div>
+        <div class="overview-label">Soil Moisture</div>
+        <div class="overview-value" id="soilMoisture">--%</div>
       </div>
 
       <div class="row mb-5">
@@ -125,6 +131,85 @@
     </div>
 
   </div>
+
+  <script>
+    function formatDateTime(value) {
+      if (!value) return 'N/A';
+      const d = new Date(value);
+      if (isNaN(d.getTime())) return 'N/A';
+
+      const now = new Date();
+      const isToday = d.toDateString() === now.toDateString();
+
+      const time = d.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      }).toLowerCase();
+
+      if (isToday) {
+        return `Today at ${time}`;
+      }
+      const datePart = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      return `${datePart} at ${time}`;
+    }
+
+    function formatDuration(minutes) {
+      if (minutes === null || minutes === undefined || isNaN(minutes)) return 'N/A';
+      const totalSeconds = Math.round(minutes * 60);
+      const mm = Math.floor(totalSeconds / 60);
+      const ss = totalSeconds % 60;
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(mm)}:${pad(ss)} minutes`;
+    }
+
+    function applyOverviewData(data) {
+      if (!data) return;
+
+      document.getElementById('runTime').textContent =
+        formatDuration(data.run_time_min);
+      document.getElementById('startedAt').textContent =
+        formatDateTime(data.started);
+      document.getElementById('endsAt').textContent =
+        formatDateTime(data.ends);
+
+      const moisture = parseFloat(data.soil_moisture);
+      const temperature = parseFloat(data.temperature);
+
+      document.getElementById('waterDeposit').textContent =
+        data.water_deposit ?? 'N/A';
+      document.getElementById('temperature').textContent =
+        Number.isFinite(temperature) ? temperature + ' °C' : '-- °C';
+      document.getElementById('soilMoisture').textContent =
+        Number.isFinite(moisture) ? moisture + '%' : '--%';
+    }
+
+    async function loadOverview() {
+      try {
+        const res = await fetch('http://localhost:5000/api/overview');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        applyOverviewData(data);
+      } catch (err) {
+        console.error('Failed to load system overview:', err);
+      }
+    }
+
+    loadOverview();
+
+
+    const socket = io('http://localhost:5000');
+
+    socket.on('connect', () => {
+      loadOverview();
+    });
+
+    socket.on('dashboard_update', () => {
+      loadOverview();
+    });
+
+    setInterval(loadOverview, 10000);
+  </script>
 
 </body>
 
