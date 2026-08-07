@@ -22,16 +22,31 @@
   </header>
 
   <main>
-    <h1 class="page-title">Choose your plant profile</h1>
-    <p class="page-desc">Select a size to configure the automatic watering cycle</p>
+    <!-- VISTA 1: seleccion (solo se muestra si NO hay perfil configurado aun) -->
+    <div id="selectionView">
+      <h1 class="page-title">Choose your plant profile</h1>
+      <p class="page-desc">Select a size to configure the automatic watering cycle</p>
 
-    <div class="profiles" id="profiles"></div>
+      <div class="profiles" id="profiles"></div>
 
-    <div class="overview-title">Schedule Summary</div>
-    <div class="panel" id="panel"></div>
+      <div class="overview-title">Schedule Summary</div>
+      <div class="panel" id="panel"></div>
 
-    <button class="apply-btn" id="applyBtn">Apply watering profile</button>
-    <p class="footer-note">The system will start watering automatically according to the selected profile.</p>
+      <button class="apply-btn" id="applyBtn">Apply watering profile</button>
+      <p class="footer-note">Once applied, this profile cannot be changed. The system will water automatically when soil
+        moisture drops below the threshold.</p>
+    </div>
+
+    <!-- VISTA 2: perfil ya configurado (solo lectura) -->
+    <div id="lockedView" style="display:none;">
+      <h1 class="page-title">Your plant profile</h1>
+      <p class="page-desc">This profile was configured once and is now locked</p>
+
+      <div class="overview-title">Active Configuration</div>
+      <div class="panel" id="lockedPanel"></div>
+
+      <p class="footer-note">Watering happens automatically based on this configuration.</p>
+    </div>
   </main>
 
   <div class="toast" id="toast">Profile applied successfully</div>
@@ -39,97 +54,51 @@
   <script>
     const icons = {
       small: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 21v-7"/>
-      <path d="M12 14c0-3-2-4-4-4 0 3 2 4 4 4z"/>
-      <path d="M12 14c0-2.5 1.6-3.3 3.2-3.3-0 2.5-1.6 3.3-3.2 3.3z"/>
-      <path d="M8 21h8"/>
-    </svg>`,
+      <path d="M12 21v-7"/><path d="M12 14c0-3-2-4-4-4 0 3 2 4 4 4z"/>
+      <path d="M12 14c0-2.5 1.6-3.3 3.2-3.3-0 2.5-1.6 3.3-3.2 3.3z"/><path d="M8 21h8"/></svg>`,
       medium: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 21v-10"/>
-      <path d="M12 13c0-4-3-5.5-6-5.5 0 4 3 5.5 6 5.5z"/>
+      <path d="M12 21v-10"/><path d="M12 13c0-4-3-5.5-6-5.5 0 4 3 5.5 6 5.5z"/>
       <path d="M12 13c0-3.3 2.4-4.6 5-4.6 0 3.3-2.4 4.6-5 4.6z"/>
-      <path d="M12 8c0-2.6-1.8-3.6-3.7-3.6 0 2.6 1.8 3.6 3.7 3.6z"/>
-      <path d="M7 21h10"/>
-    </svg>`,
+      <path d="M12 8c0-2.6-1.8-3.6-3.7-3.6 0 2.6 1.8 3.6 3.7 3.6z"/><path d="M7 21h10"/></svg>`,
       large: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 21V10"/>
-      <path d="M12 10c-4 0-6-3-6-7 4 0 6 3 6 7z"/>
-      <path d="M12 10c4 0 6-3 6-7-4 0-6 3-6 7z"/>
-      <path d="M12 15c-3 0-4.5-2-4.5-5 3 0 4.5 2 4.5 5z"/>
-      <path d="M12 15c3 0 4.5-2 4.5-5-3 0-4.5 2-4.5 5z"/>
-      <path d="M6 21h12"/>
-    </svg>`,
+      <path d="M12 21V10"/><path d="M12 10c-4 0-6-3-6-7 4 0 6 3 6 7z"/>
+      <path d="M12 10c4 0 6-3 6-7-4 0-6 3-6 7z"/><path d="M12 15c-3 0-4.5-2-4.5-5 3 0 4.5 2 4.5 5z"/>
+      <path d="M12 15c3 0 4.5-2 4.5-5-3 0-4.5 2-4.5 5z"/><path d="M6 21h12"/></svg>`,
       runtime: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="13" r="7"/>
-      <path d="M12 9v4l3 2"/>
-      <path d="M4 3l2 2M20 3l-2 2"/>
-    </svg>`,
-      freq: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 12a9 9 0 1 1 3 6.7"/>
-      <path d="M3 18v-4h4"/>
-    </svg>`,
-      ends: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="8"/>
-      <path d="M12 8v4l3 2"/>
-      <path d="M18 18l3 1"/>
-    </svg>`,
-      water: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M6 4h9"/>
-      <path d="M6 4v4a3 3 0 0 0 3 3h0"/>
-      <path d="M15 4v3"/>
-      <path d="M9 11c1 1 1.5 2.4 1.5 3.7A3.5 3.5 0 1 1 6 15c0-1.5.8-2.7 1.6-3.7"/>
-    </svg>`,
+      <circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2"/><path d="M4 3l2 2M20 3l-2 2"/></svg>`,
       soil: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 16h18"/>
-      <path d="M3 19h18"/>
-      <path d="M11 13c0-2-1.5-2.6-1.5-2.6S8 11.5 8 13a1.5 1.5 0 0 0 3 0z"/>
-    </svg>`,
-      started: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="8"/>
-      <path d="M12 8v4l3 2"/>
-      <path d="M18 18l-3-1"/>
-    </svg>`
+      <path d="M3 16h18"/><path d="M3 19h18"/>
+      <path d="M11 13c0-2-1.5-2.6-1.5-2.6S8 11.5 8 13a1.5 1.5 0 0 0 3 0z"/></svg>`,
+      water: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 4h9"/><path d="M6 4v4a3 3 0 0 0 3 3h0"/><path d="M15 4v3"/>
+      <path d="M9 11c1 1 1.5 2.4 1.5 3.7A3.5 3.5 0 1 1 6 15c0-1.5.8-2.7 1.6-3.7"/></svg>`,
+      cooldown: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 1 3 6.7"/><path d="M3 18v-4h4"/></svg>`
     };
 
+    // Estos valores son solo VISTA PREVIA en el navegador.
+    // Los numeros reales que se guardan vienen del servidor (PROFILE_PRESETS en Flask),
+    // asi que aunque alguien manipule este objeto en el navegador, no cambia lo que se guarda.
     const profiles = {
-      small: {
-        label: "Small",
-        tag: "Potted plants & herbs",
-        icon: icons.small,
-        runtimeMin: 2,
-        water: "Low",
-        moisture: "35%"
-      },
-      medium: {
-        label: "Medium",
-        tag: "Shrubs & garden plants",
-        icon: icons.medium,
-        runtimeMin: 4,
-        water: "Medium",
-        moisture: "41%"
-      },
-      large: {
-        label: "Large",
-        tag: "Trees & hedges",
-        icon: icons.large,
-        runtimeMin: 6,
-        water: "High",
-        moisture: "55%"
-      }
+      small: { label: "Small", tag: "Potted plants & herbs", icon: icons.small, runtimeMin: 2, water: "Low", moisture: 35, cooldown: 2 },
+      medium: { label: "Medium", tag: "Shrubs & garden plants", icon: icons.medium, runtimeMin: 4, water: "Medium", moisture: 41, cooldown: 2 },
+      large: { label: "Large", tag: "Trees & hedges", icon: icons.large, runtimeMin: 6, water: "High", moisture: 55, cooldown: 2 }
     };
 
     let selected = "medium";
 
     const profilesEl = document.getElementById('profiles');
     const panelEl = document.getElementById('panel');
+    const lockedPanelEl = document.getElementById('lockedPanel');
     const toastEl = document.getElementById('toast');
+    const selectionView = document.getElementById('selectionView');
+    const lockedView = document.getElementById('lockedView');
+    const applyBtn = document.getElementById('applyBtn');
 
-    function fmtTime(d) {
-      let h = d.getHours();
-      const m = d.getMinutes().toString().padStart(2, '0');
-      const ampm = h >= 12 ? 'pm' : 'am';
-      h = h % 12; if (h === 0) h = 12;
-      return `${h.toString().padStart(2, '0')}:${m} ${ampm}`;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 2200);
     }
 
     function renderProfiles() {
@@ -139,11 +108,11 @@
         card.className = 'profile-card' + (key === selected ? ' active' : '');
         card.dataset.key = key;
         card.innerHTML = `
-        <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></div>
-        <div class="plant-icon">${p.icon}</div>
-        <div class="profile-name">${p.label}</div>
-        <div class="profile-tag">${p.tag}</div>
-      `;
+          <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></div>
+          <div class="plant-icon">${p.icon}</div>
+          <div class="profile-name">${p.label}</div>
+          <div class="profile-tag">${p.tag}</div>
+        `;
         card.addEventListener('click', () => {
           selected = key;
           renderProfiles();
@@ -153,50 +122,109 @@
       });
     }
 
-    function renderPanel() {
-      const p = profiles[selected];
-      const now = new Date();
-      const end = new Date(now.getTime() + p.runtimeMin * 60000);
-      const runtimeStr = `${p.runtimeMin.toString().padStart(2, '0')}:00 minutes`;
-
-      panelEl.innerHTML = `
-      <div class="row">
-        <div class="icon">${icons.runtime}</div>
-        <div class="label">Run time</div>
-        <div class="value">${runtimeStr}</div>
-      </div>
-      <div class="row">
-        <div class="icon">${icons.started}</div>
-        <div class="label">Next start</div>
-        <div class="value">Today at ${fmtTime(now)}</div>
-      </div>
-      <div class="row">
-        <div class="icon">${icons.ends}</div>
-        <div class="label">Ends</div>
-        <div class="value">Today at ${fmtTime(end)}</div>
-      </div>
-      <div class="row">
-        <div class="icon">${icons.water}</div>
-        <div class="label">Water usage</div>
-        <div class="value">${p.water}</div>
-      </div>
-      <div class="row">
-        <div class="icon">${icons.soil}</div>
-        <div class="label">Target moisture</div>
-        <div class="value">${p.moisture}</div>
-      </div>
-    `;
+    // Construye las filas del panel de resumen. Se reutiliza para la vista
+    // previa (seleccion) y para la vista bloqueada (perfil ya configurado).
+    function buildPanelRows({ runtimeMin, moisture, water, cooldown }) {
+      return `
+        <div class="row">
+          <div class="icon">${icons.runtime}</div>
+          <div class="label">Run time</div>
+          <div class="value">${runtimeMin} minutes</div>
+        </div>
+        <div class="row">
+          <div class="icon">${icons.soil}</div>
+          <div class="label">Waters when soil drops below</div>
+          <div class="value">${moisture}%</div>
+        </div>
+        <div class="row">
+          <div class="icon">${icons.cooldown}</div>
+          <div class="label">Minimum wait between cycles</div>
+          <div class="value">${cooldown}h</div>
+        </div>
+        <div class="row">
+          <div class="icon">${icons.water}</div>
+          <div class="label">Water usage</div>
+          <div class="value">${water}</div>
+        </div>
+      `;
     }
 
-    document.getElementById('applyBtn').addEventListener('click', () => {
-      const p = profiles[selected];
-      toastEl.textContent = `"${p.label}" profile applied successfully`;
-      toastEl.classList.add('show');
-      setTimeout(() => toastEl.classList.remove('show'), 2200);
+    function renderPanel() {
+      panelEl.innerHTML = buildPanelRows(profiles[selected]);
+    }
+
+    // --------------------------------------------------
+    // CONEXION CON EL BACKEND
+    // --------------------------------------------------
+
+    async function loadProfile() {
+      try {
+        const res = await fetch('/api/plant');
+        const data = await res.json();
+
+        if (data.configured) {          // <-- corregido
+          showBlockedView(data);
+        } else {
+          showSelectedView();
+        }
+      } catch (err) {
+        console.error('Error loading profile:', err);
+        showSelectedView();
+      }
+    }
+
+
+    function showBlockedView(data) {
+      selectionView.style.display = 'none';
+      lockedView.style.display = 'block';
+
+      lockedPanelEl.innerHTML = buildPanelRows({
+        runtimeMin: data.duration_min,
+        moisture: data.moisture_threshold,
+        water: data.water_usage,
+        cooldown: data.min_interval_hours
+      });
+    }
+
+    function mostrarVistaSeleccion() {
+      selectionView.style.display = 'block';
+      lockedView.style.display = 'none';
+      renderProfiles();
+      renderPanel();
+    }
+
+    applyBtn.addEventListener('click', async () => {
+      applyBtn.disabled = true;
+      applyBtn.textContent = 'Applying...';
+
+      try {
+        const res = await fetch('/api/plant', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ size: selected })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          showToast(data.error || 'Something went wrong');
+          applyBtn.disabled = false;
+          applyBtn.textContent = 'Apply watering profile';
+          return;
+        }
+
+        showToast(`"${profiles[selected].label}" profile applied successfully`);
+        setTimeout(() => showSelectedView(data), 1200);
+
+      } catch (err) {
+        console.error('Error applying profile:', err);
+        showToast('Connection error, try again');
+        applyBtn.disabled = false;
+        applyBtn.textContent = 'Apply watering profile';
+      }
     });
 
-    renderProfiles();
-    renderPanel();
+    loadProfile();
   </script>
 
 </body>
