@@ -249,3 +249,16 @@ h1.page-title {
 .connection-dot.online {
     background: #7fae82;
 }
+
+
+.navbar-gk a,
+.navbar-gk a:hover,
+.navbar-gk a:visited {
+    text-decoration: none;
+}
+
+.status-card a,
+.status-card a:hover,
+.status-card a:visited {
+    text-decoration: none;
+}
