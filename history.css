@@ -169,3 +169,9 @@ tr.row-current td:first-child {
     box-shadow: 0 0 0 0 rgba(127, 174, 130, 0);
   }
 }
+
+.navbar-gk a,
+.navbar-gk a:hover,
+.navbar-gk a:visited {
+  text-decoration: none;
+}

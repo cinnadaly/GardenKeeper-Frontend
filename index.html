@@ -76,206 +76,218 @@
             <div class="status-item"><span class="status-dot" id="dotSensors"></span> <span id="textSensors">Sensors
                 Working</span></div>
           </div>
+
+
+        </div>
+
+        <div class="status-card mt-3" id="statusCard">
+          <a href="./profiles.html">
+            <div class="status-header">
+              <span>Go to profiles</span>
+            </div>
+          </a>
+        </div>
+
+
+
+      </div>
+
+      <div class="row g-3 mt-1 mb-4 align-items-stretch">
+        <div class="col-6 col-md-3">
+          <div class="metric-card">
+            <div class="label">Soil Moisture</div>
+            <div class="value" id="metricMoisture">--%</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="metric-card">
+            <div class="label">Temperature</div>
+            <div class="value" id="metricTemperature">-- °C</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="metric-card">
+            <div class="label">Pump Status</div>
+            <div class="value" id="metricPump">OFF</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="metric-card">
+            <div class="label">Water Deposit</div>
+            <div class="value" id="metricWater">--</div>
+          </div>
         </div>
       </div>
+
+      <div class="row mb-5">
+        <div class="col-12 col-md-3 offset-md-9 links-col">
+          <a href="./overview.html">View System Overview</a>
+          <a href="./history.html">View System History</a>
+        </div>
+      </div>
+
     </div>
 
-    <div class="row g-3 mt-1 mb-4 align-items-stretch">
-      <div class="col-6 col-md-3">
-        <div class="metric-card">
-          <div class="label">Soil Moisture</div>
-          <div class="value" id="metricMoisture">--%</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="metric-card">
-          <div class="label">Temperature</div>
-          <div class="value" id="metricTemperature">-- °C</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="metric-card">
-          <div class="label">Pump Status</div>
-          <div class="value" id="metricPump">OFF</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="metric-card">
-          <div class="label">Water Deposit</div>
-          <div class="value" id="metricWater">--</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="row mb-5">
-      <div class="col-12 col-md-3 offset-md-9 links-col">
-        <a href="./overview.html">View System Overview</a>
-        <a href="./history.html">View System History</a>
-      </div>
-    </div>
-
-  </div>
-
-  <script>
-    //charts
-    const ctx = document.getElementById('moistureChart').getContext('2d');
-    let moistureChart = new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels: [],
-        datasets: [{
-          label: 'Soil moisture (%)',
-          data: [],
-          borderColor: '#4a4a44',
-          backgroundColor: 'rgba(125,156,128,0.15)',
-          borderWidth: 2,
-          tension: 0.35,
-          pointRadius: 4,
-          pointBackgroundColor: '#7d9c80',
-          fill: true,
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: { legend: { display: false } },
-        scales: {
-          y: {
-            min: 30,
-            max: 60,
-            ticks: { stepSize: 5 },
-            title: { display: true, text: 'Moisture percentage' },
-            grid: { color: '#e2e0d4' }
-          },
-          x: {
-            title: { display: true, text: 'Hour of the day' },
-            grid: { display: false }
+    <script>
+      //charts
+      const ctx = document.getElementById('moistureChart').getContext('2d');
+      let moistureChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'Soil moisture (%)',
+            data: [],
+            borderColor: '#4a4a44',
+            backgroundColor: 'rgba(125,156,128,0.15)',
+            borderWidth: 2,
+            tension: 0.35,
+            pointRadius: 4,
+            pointBackgroundColor: '#7d9c80',
+            fill: true,
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              min: 0,
+              max: 100,
+              ticks: { stepSize: 5 },
+              title: { display: true, text: 'Moisture percentage' },
+              grid: { color: '#e2e0d4' }
+            },
+            x: {
+              title: { display: true, text: 'Hour of the day' },
+              grid: { display: false }
+            }
           }
         }
+      });
+
+      function normalizeHourlyPoint(d) {
+        // Backend sends "hora" (not "hour") and soil_moisture as a string, e.g. "52.6"
+        const hour = d.hora ?? d.hour;
+        const moisture = parseFloat(d.soil_moisture);
+        return { hour, moisture };
       }
-    });
 
-    function normalizeHourlyPoint(d) {
-      // Backend sends "hora" (not "hour") and soil_moisture as a string, e.g. "52.6"
-      const hour = d.hora ?? d.hour;
-      const moisture = parseFloat(d.soil_moisture);
-      return { hour, moisture };
-    }
-
-    function updateChart(hourlyData) {
-      if (!Array.isArray(hourlyData)) return;
-      const points = hourlyData.map(normalizeHourlyPoint);
-      moistureChart.data.labels = points.map(p => p.hour + ':00');
-      moistureChart.data.datasets[0].data = points.map(p => p.moisture);
-      moistureChart.update();
-    }
-
-    function setStatusDot(dotEl, isOnline) {
-      if (!dotEl) return;
-      dotEl.classList.toggle('offline', !isOnline);
-      dotEl.classList.toggle('online', isOnline);
-    }
-
-    function applyDashboardData(data) {
-      if (!data) return;
-
-      //metrics
-      const moisture = parseFloat(data.soil_moisture);
-      const temperature = parseFloat(data.temperature);
-
-      document.getElementById('metricMoisture').textContent =
-        Number.isFinite(moisture) ? moisture + '%' : '--%';
-      document.getElementById('metricTemperature').textContent =
-        Number.isFinite(temperature) ? temperature + ' °C' : '-- °C';
-      document.getElementById('metricPump').textContent =
-        data.pump_status ?? 'OFF';
-      document.getElementById('metricWater').textContent =
-        data.water_deposit ?? '--';
-
-      //system status
-      const status = data.system_status ?? {};
-      setStatusDot(document.getElementById('dotEsp32'), !!status.esp32_online);
-      setStatusDot(document.getElementById('dotMqtt'), !!status.mqtt_connected);
-      setStatusDot(document.getElementById('dotPump'), !!status.pump_available);
-      setStatusDot(document.getElementById('dotSensors'), !!status.sensors_working);
-
-      document.getElementById('textEsp32').textContent =
-        status.esp32_online ? 'ESP32 Online' : 'ESP32 Offline';
-      document.getElementById('textMqtt').textContent =
-        status.mqtt_connected ? 'MQTT Connected' : 'MQTT Disconnected';
-      document.getElementById('textPump').textContent =
-        status.pump_available ? 'Pump Available' : 'Pump Unavailable';
-      document.getElementById('textSensors').textContent =
-        status.sensors_working ? 'Sensors Working' : 'Sensors Not Working';
-
-      //chart
-      if (data.soil_moisture_per_hour) {
-        updateChart(data.soil_moisture_per_hour);
+      function updateChart(hourlyData) {
+        if (!Array.isArray(hourlyData)) return;
+        const points = hourlyData.map(normalizeHourlyPoint);
+        moistureChart.data.labels = points.map(p => p.hour + ':00');
+        moistureChart.data.datasets[0].data = points.map(p => p.moisture);
+        moistureChart.update();
       }
-    }
 
-    //first fetch
-    async function loadInitialDashboard() {
-      try {
-        const res = await fetch('http://localhost:5000/api/dashboard');
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
+      function setStatusDot(dotEl, isOnline) {
+        if (!dotEl) return;
+        dotEl.classList.toggle('offline', !isOnline);
+        dotEl.classList.toggle('online', isOnline);
+      }
+
+      function applyDashboardData(data) {
+        if (!data) return;
+
+        //metrics
+        const moisture = parseFloat(data.soil_moisture);
+        const temperature = parseFloat(data.temperature);
+
+        document.getElementById('metricMoisture').textContent =
+          Number.isFinite(moisture) ? moisture + '%' : '--%';
+        document.getElementById('metricTemperature').textContent =
+          Number.isFinite(temperature) ? temperature + ' °C' : '-- °C';
+        document.getElementById('metricPump').textContent =
+          data.pump_status ?? 'OFF';
+        document.getElementById('metricWater').textContent =
+          data.water_deposit ?? '--';
+
+        //system status
+        const status = data.system_status ?? {};
+        setStatusDot(document.getElementById('dotEsp32'), !!status.esp32_online);
+        setStatusDot(document.getElementById('dotMqtt'), !!status.mqtt_connected);
+        setStatusDot(document.getElementById('dotPump'), !!status.pump_available);
+        setStatusDot(document.getElementById('dotSensors'), !!status.sensors_working);
+
+        document.getElementById('textEsp32').textContent =
+          status.esp32_online ? 'ESP32 Online' : 'ESP32 Offline';
+        document.getElementById('textMqtt').textContent =
+          status.mqtt_connected ? 'MQTT Connected' : 'MQTT Disconnected';
+        document.getElementById('textPump').textContent =
+          status.pump_available ? 'Pump Available' : 'Pump Unavailable';
+        document.getElementById('textSensors').textContent =
+          status.sensors_working ? 'Sensors Working' : 'Sensors Not Working';
+
+        //chart
+        if (data.soil_moisture_per_hour) {
+          updateChart(data.soil_moisture_per_hour);
+        }
+      }
+
+      //first fetch
+      async function loadInitialDashboard() {
+        try {
+          const res = await fetch('http://localhost:5000/api/dashboard');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          applyDashboardData(data);
+        } catch (err) {
+          console.error('Failed to load initial dashboard data:', err);
+        }
+      }
+
+      const socket = io('http://localhost:5000'); // point at the Flask-SocketIO server
+
+      const connectionDot = document.getElementById('connectionDot');
+      const connectionText = document.getElementById('connectionText');
+
+      function setConnectionState(online) {
+        connectionDot.classList.toggle('online', online);
+        connectionText.textContent = online ? 'Live' : 'Reconnecting…';
+      }
+
+      socket.on('connect', () => {
+        console.log('Socket.IO connected:', socket.id);
+        setConnectionState(true);
+        // Al conectar (o reconectar) volvemos a pedir el estado actual,
+        // así no dependemos de haber "atrapado" el próximo evento a tiempo.
+        loadInitialDashboard();
+      });
+
+      socket.on('disconnect', () => {
+        console.log('Socket.IO disconnected');
+        setConnectionState(false);
+      });
+
+      socket.on('connect_error', (err) => {
+        console.warn('Socket.IO connect_error:', err.message);
+        setConnectionState(false);
+      });
+
+      socket.on('dashboard_update', (data) => {
         applyDashboardData(data);
-      } catch (err) {
-        console.error('Failed to load initial dashboard data:', err);
-      }
-    }
+      });
 
-    const socket = io('http://localhost:5000'); // point at the Flask-SocketIO server
-
-    const connectionDot = document.getElementById('connectionDot');
-    const connectionText = document.getElementById('connectionText');
-
-    function setConnectionState(online) {
-      connectionDot.classList.toggle('online', online);
-      connectionText.textContent = online ? 'Live' : 'Reconnecting…';
-    }
-
-    socket.on('connect', () => {
-      console.log('Socket.IO connected:', socket.id);
-      setConnectionState(true);
-      // Al conectar (o reconectar) volvemos a pedir el estado actual,
-      // así no dependemos de haber "atrapado" el próximo evento a tiempo.
+      //kick things off
       loadInitialDashboard();
-    });
 
-    socket.on('disconnect', () => {
-      console.log('Socket.IO disconnected');
-      setConnectionState(false);
-    });
+      // --- Fallback de seguridad ---
+      // Si por lo que sea el socket no entrega un evento (se perdió el mensaje,
+      // el server no emitió, hubo un reconnect silencioso, etc.), esto
+      // refresca los datos igual cada 10s sin que el usuario tenga que
+      // recargar la página manualmente. Ajusta el intervalo a tu gusto.
+      setInterval(loadInitialDashboard, 10000);
 
-    socket.on('connect_error', (err) => {
-      console.warn('Socket.IO connect_error:', err.message);
-      setConnectionState(false);
-    });
+      // --- Toggle de System Status ---
+      const statusCard = document.getElementById('statusCard');
+      const statusToggle = document.getElementById('statusToggle');
 
-    socket.on('dashboard_update', (data) => {
-      applyDashboardData(data);
-    });
-
-    //kick things off
-    loadInitialDashboard();
-
-    // --- Fallback de seguridad ---
-    // Si por lo que sea el socket no entrega un evento (se perdió el mensaje,
-    // el server no emitió, hubo un reconnect silencioso, etc.), esto
-    // refresca los datos igual cada 10s sin que el usuario tenga que
-    // recargar la página manualmente. Ajusta el intervalo a tu gusto.
-    setInterval(loadInitialDashboard, 10000);
-
-    // --- Toggle de System Status ---
-    const statusCard = document.getElementById('statusCard');
-    const statusToggle = document.getElementById('statusToggle');
-
-    statusToggle.addEventListener('click', () => {
-      const collapsed = statusCard.classList.toggle('collapsed');
-      statusToggle.textContent = collapsed ? '+' : '✕';
-    });
-  </script>
+      statusToggle.addEventListener('click', () => {
+        const collapsed = statusCard.classList.toggle('collapsed');
+        statusToggle.textContent = collapsed ? '+' : '✕';
+      });
+    </script>
 
 </body>
 

@@ -125,7 +125,7 @@
 
     function setLiveState(online) {
       liveDot.classList.toggle('online', online);
-      liveText.textContent = online ? 'Actualizando en tiempo real' : 'Reconectando…';
+      liveText.textContent = online ? 'Updated in real time' : 'Reconnecting…';
     }
 
     const socket = io('http://localhost:5000');
