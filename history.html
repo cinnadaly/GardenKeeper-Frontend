@@ -37,7 +37,7 @@
         <table class="history-table">
           <thead>
             <tr>
-              <th>Hour</th>
+              <th>Time</th>
               <th>Soil Moisture</th>
               <th>Temperature</th>
               <th>Watered for</th>
@@ -96,10 +96,23 @@
 
       return {
         time: item.time ?? 'N/A',
-        moisture: (moisture === null || moisture === undefined) ? 'N/A' : moisture + '%',
-        temp: (temperature === null || temperature === undefined) ? 'N/A' : temperature + ' C',
-        wateredFor: (wateredFor === null || wateredFor === undefined) ? 'N/A' : wateredFor + ' min',
-        system: item.system ?? 'OFF',
+
+        moisture:
+          moisture === null || moisture === undefined
+            ? 'N/A'
+            : Math.round(moisture) + '%',
+
+        temp:
+          temperature === null || temperature === undefined
+            ? 'N/A'
+            : Math.round(temperature) + '°C',
+
+        wateredFor:
+          wateredFor === null || wateredFor === undefined
+            ? 'N/A'
+            : Math.round(wateredFor) + ' min',
+
+        system: item.system ?? 'OFFLINE',
       };
     }
 
