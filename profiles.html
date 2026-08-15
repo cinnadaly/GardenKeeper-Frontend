@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GardenKeeper · Watering Profiles</title>
+  <link rel="icon" type="image/png" href="./resources/can.png">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="./index.css">
   <link rel="stylesheet" href="./profiles.css">
@@ -38,17 +39,70 @@
     </div>
 
     <!-- VIEW 2: profile already saved (read-only) -->
+    <!-- VIEW 2: profile already saved (read-only) -->
     <div id="lockedView" style="display:none;">
+
       <h1 class="page-title">Your plant profile</h1>
-      <p class="page-desc">This profile was configured once and is now locked</p>
+
+      <p class="page-desc">
+        This profile was configured once and is now locked
+      </p>
 
       <div class="overview-title">Active Configuration</div>
-      <div class="panel" id="lockedPanel"></div>
 
-      <p class="footer-note">Watering happens automatically based on this configuration.</p>
+      <div class="panel locked-panel" id="lockedPanel">
+
+        <div class="row">
+          <div class="icon">
+            <img src="https://static.thenounproject.com/png/4979969-200.png" alt="Run time">
+          </div>
+
+          <div class="label">
+            Run time
+          </div>
+
+          <div class="value" id="lockedRuntime">
+            --
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="icon">
+            <img src="https://cdn.creazilla.com/icons/3231671/soil-moisture-field-icon-sm.png" alt="Soil moisture">
+          </div>
+
+          <div class="label">
+            Waters when soil drops below
+          </div>
+
+          <div class="value" id="lockedMoisture">
+            --
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="icon">
+            <img src="https://cdn.creazilla.com/icons/3231672/soil-moisture-icon-size_512.png" alt=" Water usage">
+          </div>
+
+          <div class="label">
+            Water usage
+          </div>
+
+          <div class="value" id="lockedWater">
+            --
+          </div>
+        </div>
+
+      </div>
+
+      <p class="footer-note">
+        Watering happens automatically based on this configuration.
+      </p>
+
     </div>
 
-    <div class="row mb-5">
+    <div class="links-row mb-5">
       <div class="col-12 col-md-3 offset-md-9 links-col">
         <a href="./index.html">Return to dashboard</a>
         <a href="./history.html">Go to history</a>

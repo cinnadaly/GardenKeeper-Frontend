@@ -27,7 +27,6 @@
   </nav>
 
   <div class="container-fluid px-4 px-md-5">
-
     <h1 class="page-title">
       Dashboard
       <span class="connection-pill">
@@ -76,8 +75,6 @@
             <div class="status-item"><span class="status-dot" id="dotSensors"></span> <span id="textSensors">Sensors
                 Working</span></div>
           </div>
-
-
         </div>
 
         <div class="status-card mt-3" id="statusCard">
@@ -87,9 +84,6 @@
             </div>
           </a>
         </div>
-
-
-
       </div>
 
       <div class="row g-3 mt-1 mb-4 align-items-stretch">
@@ -167,7 +161,6 @@
       });
 
       function normalizeHourlyPoint(d) {
-        // Backend sends "hora" (not "hour") and soil_moisture as a string, e.g. "52.6"
         const hour = d.hora ?? d.hour;
         const moisture = parseFloat(d.soil_moisture);
         return { hour, moisture };
@@ -190,7 +183,6 @@
       function applyDashboardData(data) {
         if (!data) return;
 
-        //metrics
         const moisture = parseFloat(data.soil_moisture);
         const temperature = parseFloat(data.temperature);
 
@@ -203,7 +195,6 @@
         document.getElementById('metricWater').textContent =
           data.water_deposit ?? '--';
 
-        //system status
         const status = data.system_status ?? {};
         setStatusDot(document.getElementById('dotEsp32'), !!status.esp32_online);
         setStatusDot(document.getElementById('dotMqtt'), !!status.mqtt_connected);
@@ -219,13 +210,11 @@
         document.getElementById('textSensors').textContent =
           status.sensors_working ? 'Sensors Working' : 'Sensors Not Working';
 
-        //chart
         if (data.soil_moisture_per_hour) {
           updateChart(data.soil_moisture_per_hour);
         }
       }
 
-      //first fetch
       async function loadInitialDashboard() {
         try {
           const res = await fetch('http://localhost:5000/api/dashboard');
@@ -237,7 +226,7 @@
         }
       }
 
-      const socket = io('http://localhost:5000'); // point at the Flask-SocketIO server
+      const socket = io('http://localhost:5000');
 
       const connectionDot = document.getElementById('connectionDot');
       const connectionText = document.getElementById('connectionText');
@@ -250,8 +239,6 @@
       socket.on('connect', () => {
         console.log('Socket.IO connected:', socket.id);
         setConnectionState(true);
-        // Al conectar (o reconectar) volvemos a pedir el estado actual,
-        // así no dependemos de haber "atrapado" el próximo evento a tiempo.
         loadInitialDashboard();
       });
 
@@ -269,17 +256,10 @@
         applyDashboardData(data);
       });
 
-      //kick things off
       loadInitialDashboard();
 
-      // --- Fallback de seguridad ---
-      // Si por lo que sea el socket no entrega un evento (se perdió el mensaje,
-      // el server no emitió, hubo un reconnect silencioso, etc.), esto
-      // refresca los datos igual cada 10s sin que el usuario tenga que
-      // recargar la página manualmente. Ajusta el intervalo a tu gusto.
       setInterval(loadInitialDashboard, 10000);
 
-      // --- Toggle de System Status ---
       const statusCard = document.getElementById('statusCard');
       const statusToggle = document.getElementById('statusToggle');
 

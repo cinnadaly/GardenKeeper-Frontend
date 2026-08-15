@@ -20,11 +20,7 @@ const icons = {
       <path d="M12 15c3 0 4.5-2 4.5-5-3 0-4.5 2-4.5 5z"/>
       <path d="M6 21h12"/>
     </svg>`,
-    runtime: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="13" r="7"/>
-      <path d="M12 9v4l3 2"/>
-      <path d="M4 3l2 2M20 3l-2 2"/>
-    </svg>`,
+
     freq: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M3 12a9 9 0 1 1 3 6.7"/>
       <path d="M3 18v-4h4"/>
@@ -34,27 +30,16 @@ const icons = {
       <path d="M12 8v4l3 2"/>
       <path d="M18 18l3 1"/>
     </svg>`,
-    water: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M6 4h9"/>
-      <path d="M6 4v4a3 3 0 0 0 3 3h0"/>
-      <path d="M15 4v3"/>
-      <path d="M9 11c1 1 1.5 2.4 1.5 3.7A3.5 3.5 0 1 1 6 15c0-1.5.8-2.7 1.6-3.7"/>
-    </svg>`,
-    soil: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 16h18"/>
-      <path d="M3 19h18"/>
-      <path d="M11 13c0-2-1.5-2.6-1.5-2.6S8 11.5 8 13a1.5 1.5 0 0 0 3 0z"/>
-    </svg>`,
-    started: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    runtime: `<img src="https://static.thenounproject.com/png/4979969-200.png" alt="Run time">`,
+    water: `<img src="https://cdn.creazilla.com/icons/3231672/soil-moisture-icon-size_512.png" alt="Water usage">`,
+    soil: `<img src="https://cdn.creazilla.com/icons/3231671/soil-moisture-field-icon-sm.png" alt="Soil moisture">`,
+    started: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="rounad">
       <circle cx="12" cy="12" r="8"/>
       <path d="M12 8v4l3 2"/>
       <path d="M18 18l-3-1"/>
     </svg>`
 };
 
-// These values are only a PREVIEW in the browser.
-// The real numbers that get saved come from the server (PROFILE_PRESETS in Flask),
-// so even if someone tampers with this object in the browser, it doesn't change what gets saved.
 const profiles = {
     small: {
         label: "Small",
@@ -168,11 +153,14 @@ function showLockedView(data) {
     selectionView.style.display = 'none';
     lockedView.style.display = 'block';
 
-    lockedPanelEl.innerHTML = buildPanelRows({
-        runtimeMin: data.duration_min,
-        moisture: data.moisture_threshold,
-        water: data.water_usage
-    });
+    document.getElementById('lockedRuntime').textContent =
+        `${data.duration_min} minutes`;
+
+    document.getElementById('lockedMoisture').textContent =
+        `${data.moisture_threshold}%`;
+
+    document.getElementById('lockedWater').textContent =
+        data.water_usage;
 }
 
 async function loadProfile() {

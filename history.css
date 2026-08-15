@@ -175,3 +175,64 @@ tr.row-current td:first-child {
 .navbar-gk a:visited {
   text-decoration: none;
 }
+
+.status-badge {
+  display: inline-block;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.badge-on {
+  background: rgba(125, 156, 128, 0.18);
+  color: #4d6b50;
+}
+
+.badge-off {
+  background: #f1f1ec;
+  color: #77776d;
+}
+
+.badge-watering {
+  background: rgba(92, 138, 176, 0.18);
+  color: #3a6485;
+}
+
+.badge-offline {
+  background: rgba(196, 90, 78, 0.14);
+  color: #b04c3e;
+}
+
+tr.row-offline {
+  background-color: rgba(196, 90, 78, 0.06);
+}
+
+tr.row-offline td {
+  color: #8a8a80;
+}
+
+.event-list {
+  margin-top: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.event-chip {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.chip-auto {
+  background: rgba(125, 156, 128, 0.16);
+  color: #4d6b50;
+}
+
+.chip-manual {
+  background: rgba(200, 160, 70, 0.18);
+  color: #8a6d1f;
+}
